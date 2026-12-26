@@ -1,0 +1,13 @@
+# Large game media (store the original ISO locally, not in git)
+*.iso
+*.xgd
+*.ipa
+
+# Build outputs
+local/
+build/
+*.xcuserstate
+.DS_Store
+
+# Game files are not distributed with this repository
+*.xex

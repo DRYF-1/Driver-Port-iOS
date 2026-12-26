@@ -1,0 +1,10 @@
+--- a/include/rex/platform/native_window.h	2026-12-21 22:54:50.098581626 +0000
++++ b/include/rex/platform/native_window.h	2026-12-21 23:21:50.008391745 +0000
+@@ -19,6 +19,7 @@
+     kNone,
+     kWin32,   /**< window is an HWND. */
+     kCocoa,   /**< window is an NSWindow pointer and layer a CAMetalLayer pointer. */
++    kUIKit,   /**< window is a UIWindow pointer on iOS. */
+     kWayland, /**< window is a wl_surface pointer and display a wl_display pointer. */
+     kX11,     /**< window is an X11 Window id stored as an integer and display a Display pointer. */
+   };

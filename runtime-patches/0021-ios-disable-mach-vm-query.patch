@@ -1,0 +1,20 @@
+--- a/src/base/memory_posix.cpp	2026-12-21 22:54:50.117615357 +0000
++++ b/src/base/memory_posix.cpp	2026-12-21 23:02:03.977904388 +0000
+@@ -35,7 +35,7 @@
+ #include <rex/memory/virtual_memory.h>
+ #include <rex/platform.h>
+ 
+-#if REX_PLATFORM_MAC
++#if REX_PLATFORM_MAC && !TARGET_OS_IPHONE
+ #include <mach/mach.h>
+ #include <mach/mach_vm.h>
+ #include <mach/vm_region.h>
+@@ -278,7 +278,7 @@
+ }
+ 
+ bool QueryProtect(void* base_address, size_t& length, PageAccess& access_out) {
+-#if REX_PLATFORM_MAC
++#if REX_PLATFORM_MAC && !TARGET_OS_IPHONE
+   mach_vm_address_t address = reinterpret_cast<mach_vm_address_t>(base_address);
+   mach_vm_size_t region_size = 0;
+   vm_region_basic_info_data_64_t info;

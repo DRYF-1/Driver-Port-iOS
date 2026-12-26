@@ -1,0 +1,61 @@
+--- a/src/base/dynlib_posix.cpp
++++ b/src/base/dynlib_posix.cpp
+@@ -31,7 +31,8 @@
+ bool DynamicLibrary::Load(const std::filesystem::path& path, SymbolResolution mode) {
+   Close();
+   int flags = (mode == SymbolResolution::kImmediate) ? RTLD_NOW : RTLD_LAZY;
+-  handle_ = dlopen(path.c_str(), flags);
++  // An empty path resolves symbols from the current process (static MoltenVK on iOS).
++  handle_ = dlopen(path.empty() ? nullptr : path.c_str(), flags);
+   if (!handle_) {
+     const char* text = dlerror();
+     last_error_ = text ? text : "unknown dlopen failure";
+--- a/src/gpu/xenos/host/vulkan/vulkan_instance.cpp
++++ b/src/gpu/xenos/host/vulkan/vulkan_instance.cpp
+@@ -26,3 +26,6 @@
+ #if REX_PLATFORM_MAC
++#include <TargetConditionals.h>
++#endif
++#if REX_PLATFORM_MAC && !TARGET_OS_IPHONE
+ #include "vulkan_moltenvk.h"
+ #endif
+@@ -45,2 +48,2 @@
+-#if REX_PLATFORM_MAC
++#if REX_PLATFORM_MAC && !TARGET_OS_IPHONE
+   const MacOSVulkanRuntimePaths macos_runtime_paths = DetectMacOSVulkanRuntimePaths();
+@@ -73,7 +76,17 @@
+   }
++#elif defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
++  // On iOS MoltenVK is statically linked into librexgpu-xenos-vulkan.dylib.
++  // dlopen(nullptr) resolves its exported Vulkan entry points from the process.
++  loader_loaded = vulkan_instance->loader_.Load("");
++  if (!loader_loaded) {
++    REXUI_ERROR("Failed to resolve statically linked MoltenVK: {}",
++                vulkan_instance->loader_.GetLastError());
++    return nullptr;
++  }
++  REXUI_INFO("Using statically linked MoltenVK on iOS");
+ #else
+   loader_loaded = vulkan_instance->loader_.Load(kVulkanLoader);
+   if (!loader_loaded) {
+     REXUI_FAIL(nullptr, "Failed to load {}", kVulkanLoader);
+   }
+ #endif
+--- a/src/gpu/xenos/CMakeLists.txt
++++ b/src/gpu/xenos/CMakeLists.txt
+@@ -196,5 +196,15 @@
+           rex-vma
+           rex-vulkan-headers
+ )
+ 
++if ((IOS OR CMAKE_SYSTEM_NAME STREQUAL "iOS") AND REXGLUE_IOS_MOLTENVK_LIBRARY)
++  # MoltenVK on iOS is a static archive. Force-load it into the Vulkan driver
++  # module so vkGetInstanceProcAddr and MoltenVK are exported for dlopen(nullptr).
++  target_link_options(rexgpu-xenos-vulkan PRIVATE
++    "-Wl,-force_load,${REXGLUE_IOS_MOLTENVK_LIBRARY}")
++  target_link_libraries(rexgpu-xenos-vulkan PRIVATE
++    "-framework Metal" "-framework QuartzCore" "-framework IOSurface"
++    "-framework Foundation" "-framework UIKit" "-framework CoreGraphics")
++endif ()
++
+ if (REXGLUE_GPU_D3D12)

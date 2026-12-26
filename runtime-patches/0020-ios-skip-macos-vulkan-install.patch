@@ -1,0 +1,13 @@
+diff --git a/cmake/rexglue_install.cmake b/cmake/rexglue_install.cmake
+index 4b608a5..0000000 100644
+--- a/cmake/rexglue_install.cmake
++++ b/cmake/rexglue_install.cmake
+@@ -214,7 +214,7 @@ if (REXGLUE_BUILD_SDK)
+   )
+ endif ()
+ 
+-if (APPLE)
++if (APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+   get_target_property(_vulkan_loader_path Vulkan::Vulkan IMPORTED_LOCATION)
+   get_filename_component(_vulkan_loader_path "${_vulkan_loader_path}" REALPATH)
+   install(

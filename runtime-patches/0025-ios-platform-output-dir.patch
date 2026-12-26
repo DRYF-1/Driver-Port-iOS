@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt	2026-12-21 22:54:50.050931723 +0000
++++ b/CMakeLists.txt	2026-12-21 23:17:46.099812638 +0000
+@@ -191,6 +191,8 @@
+   else ()
+     set(REX_PLATFORM "linux-${REX_TARGET_PROCESSOR}")
+   endif ()
++elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
++  set(REX_PLATFORM "ios-arm64")
+ elseif (APPLE)
+   if (REX_TARGET_PROCESSOR MATCHES "AMD64|x86_64")
+     set(REX_PLATFORM "mac-amd64")

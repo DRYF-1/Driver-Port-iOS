@@ -1,0 +1,52 @@
+--- a/src/ui/sdl3/sdl3_ui_driver.cpp
++++ b/src/ui/sdl3/sdl3_ui_driver.cpp
+@@ -425,9 +425,13 @@
+   REX_TRY_VOID(context.GetSettingsRegistry().Register(*this));
+   SDL_SetHint(SDL_HINT_NO_SIGNAL_HANDLERS, "1");
+   std::string driver = video_driver.Get();
+ #if REX_PLATFORM_MAC
+   if (driver.empty()) {
++#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
++    driver = "uikit";
++#else
+     driver = "cocoa";
++#endif
+   }
+ #endif
+   if (!driver.empty()) {
+@@ -718,8 +722,25 @@
+     result.layer = mutable_state.metal_view
+                        ? SDL_Metal_GetLayer(static_cast<SDL_MetalView>(mutable_state.metal_view))
+                        : nullptr;
+ #endif
+     return result;
+   }
++#if defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE
++  if (void* ui_window =
++          SDL_GetPointerProperty(props, SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER, nullptr)) {
++    result.type = NativeWindow::Type::kUIKit;
++    result.window = ui_window;
++#if REX_PLATFORM_MAC
++    State& mutable_state = *state_;
++    if (!mutable_state.metal_view) {
++      mutable_state.metal_view = SDL_Metal_CreateView(s.window);
++    }
++    result.layer = mutable_state.metal_view
++                       ? SDL_Metal_GetLayer(static_cast<SDL_MetalView>(mutable_state.metal_view))
++                       : nullptr;
++#endif
++    return result;
++  }
++#endif
+   if (void* surface =
+           SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr)) {
+--- a/src/gpu/xenos/host/surface.cpp
++++ b/src/gpu/xenos/host/surface.cpp
+@@ -17,6 +17,7 @@
+     case NativeWindow::Type::kX11:
+       return kTypeIndexXCBWindow;
+     case NativeWindow::Type::kCocoa:
++    case NativeWindow::Type::kUIKit:
+       return kTypeIndexCAMetalLayer;
+     default:
+       return kTypeIndexWin32HWND;

@@ -1,0 +1,72 @@
+# Codemagic CI configuration for Driver: San Francisco (Xbox 360 static recompilation -> iOS).
+# Start manually in Codemagic: Start new build -> driversf-unsigned-ipa.
+# No Apple Developer account is required: the app is ad-hoc signed for LiveContainer / Sideloadly.
+
+workflows:
+  driversf-unsigned-ipa:
+    name: Driver SF - Unsigned IPA (Vulkan/MoltenVK)
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+
+    environment:
+      xcode: "26.4"
+      vars:
+        JOBS: "4"
+        BUILD_METAL: "0"
+        RECOMP_OPT: "O3"
+        BUNDLE_ID: "org.driversfrecomp.ios"
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+        HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+    cache:
+      cache_paths:
+        - $HOME/Library/Caches/Homebrew/downloads
+        - $CM_BUILD_DIR/local/rexglue-sdk
+        - $CM_BUILD_DIR/local/moltenvk
+
+    scripts:
+      - name: Check Apple build tools
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          python3 --version
+          git --version
+
+      - name: Install CMake and Ninja
+        script: |
+          set -euo pipefail
+          if ! command -v cmake >/dev/null 2>&1 || ! command -v ninja >/dev/null 2>&1; then
+            brew install cmake ninja
+          fi
+          cmake --version
+          ninja --version
+
+      - name: Build Driver SF unsigned IPA
+        script: |
+          set -euo pipefail
+          chmod +x build-ios-ipa.sh build-metal-driver.sh stage.py fix_generated.py
+          mkdir -p local
+          ./build-ios-ipa.sh ./assets/default.xex 2>&1 | tee local/build-ios.log
+          echo "Checking static MoltenVK patch (0028)..."
+          grep -E "Applying 0028-ios-static-moltenvk-vulkan.patch|Already applied 0028-ios-static-moltenvk-vulkan.patch" local/build-ios.log
+          if grep -q "Manually-specified variables were not used" local/build-ios.log && \
+             grep -q "REXGLUE_IOS_MOLTENVK_LIBRARY" local/build-ios.log; then
+            echo "ERROR: REXGLUE_IOS_MOLTENVK_LIBRARY was ignored; MoltenVK will not be linked." >&2
+            exit 1
+          fi
+
+      - name: Verify IPA
+        script: |
+          set -euo pipefail
+          IPA="local/DriverSF-iOS-unsigned.ipa"
+          test -f "$IPA"
+          echo "IPA size: $(stat -f%z "$IPA") bytes"
+          unzip -l "$IPA" | grep -E "Payload/driversf.app/(driversf|Info.plist|Frameworks/librexgpu-xenos-vulkan.dylib)"
+          codesign -dv --verbose=4 local/ipa-stage/Payload/driversf.app 2>&1
+
+    artifacts:
+      - local/DriverSF-iOS-unsigned.ipa
+      - local/build-ios.log
+      - local/**/*.log
+      - /tmp/xcodebuild_logs/*.log

@@ -1,0 +1,22 @@
+2026-12-22 19:18:57.524 I core       t00259 module 'rexfilesystem' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexfilesystem.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.525 I core       t00259 module 'rexhid' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexhid.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.525 I core       t00259 module 'rexapu' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexapu.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.525 I core       t00259 module 'rexui' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexui.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.526 I core       t00259 module 'rexgpu' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexgpu.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.526 I core       t00259 module 'rexxam' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexxam.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.526 I core       t00259 module 'rexxbdm' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexxbdm.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.527 I core       t00259 module 'rexkernel' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexkernel.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.528 I core       t00259 open file limit raised from 256 to 10240, hard limit unlimited
+2026-12-22 19:18:57.529 I core       t00259 module 'rexapu-remoteio' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexapu-remoteio.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.529 I core       t00259 module 'rexhid-sdl3' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexhid-sdl3.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.529 I core       t00259 module 'rexui-sdl3' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexui-sdl3.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.530 I core       t00259 module 'rexgpu-xenos-vulkan' loaded from '/private/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Applications/org.driversfrecomp.ios.app/Frameworks/librexgpu-xenos-vulkan.dylib', SDK build 0.13.1
+2026-12-22 19:18:57.544 W hid        t00259 SDL GameControllerDB: file '/var/mobile/Containers/Data/Application/A301F002-9090-409E-88F1-CF6FD90602E2/Documents/Data/Application/297E1C3D-3CFE-4E6D-BE2F-A324339D6B4A/Documents/gamecontrollerdb.txt' does not exist.
+2026-12-22 19:18:57.544 I hid        t00259 SDL input driver initialized
+2026-12-22 19:18:57.647 I apu        t00259 RemoteIO audio opened at 48000 Hz, 2 channels
+2026-12-22 19:18:57.648 I ui         t00259 SDL video driver: uikit
+2026-12-22 19:18:57.664 E ui         t00259 Failed to load a Vulkan runtime on macOS
+2026-12-22 19:18:57.664 E ui         t00259 * tried libvulkan.1.dylib
+2026-12-22 19:18:57.664 E ui         t00259 * tried libvulkan.dylib
+2026-12-22 19:18:57.664 E ui         t00259 * tried libMoltenVK.dylib
+2026-12-22 19:18:57.673 E core       t00259 modules failed: module 'rexgpu' failed to init, Unable to create graphics provider

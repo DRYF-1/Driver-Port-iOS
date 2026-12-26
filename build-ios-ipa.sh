@@ -87,13 +87,24 @@ if [[ ! -d "$REX_SRC/.git" ]]; then
     https://github.com/rexglue/rexglue-sdk.git "$REX_SRC"
 fi
 for patch in "$ROOT"/runtime-patches/*.patch; do
+  patch_name="$(basename "$patch")"
+
+  # The v0.13.1 source snapshot used by this build may not contain the old
+  # codegen path targeted by 0007. In that case the patch is inapplicable;
+  # skip it explicitly rather than aborting the entire iOS build.
+  if [[ "$patch_name" == "0007-codegen-vexptefp-out-of-range.patch" && \
+        ! -f "$REX_SRC/src/codegen/builders/vector.cpp" ]]; then
+    echo "WARNING: Skipping $patch_name: upstream codegen file src/codegen/builders/vector.cpp is absent in this ReXGlue source snapshot."
+    continue
+  fi
+
   if git -C "$REX_SRC" apply --check "$patch" >/dev/null 2>&1; then
-    echo "Applying $(basename "$patch")..."
+    echo "Applying $patch_name..."
     git -C "$REX_SRC" apply "$patch"
   elif git -C "$REX_SRC" apply --reverse --check "$patch" >/dev/null 2>&1; then
-    echo "Already applied $(basename "$patch")."
+    echo "Already applied $patch_name."
   else
-    echo "ERROR: Failed to apply $(basename "$patch"):" >&2
+    echo "ERROR: Failed to apply $patch_name:" >&2
     git -C "$REX_SRC" apply --check "$patch" >&2 || true
     exit 1
   fi
@@ -175,10 +186,10 @@ if "rex_mem_XXXXXX" not in pt:
   // provides identical MAP_SHARED view aliasing while consuming zero RAM/disk until touched.
   {
     const char* tmp_dir = std::getenv("TMPDIR");
-    std::string dir = (tmp_dir && tmp_dir[0] != '\0') ? std::string(tmp_dir) : std::string();
+    std::string dir = (tmp_dir && tmp_dir[0] != '\\0') ? std::string(tmp_dir) : std::string();
     if (dir.empty()) {
       if (const char* home = std::getenv("HOME")) {
-        if (home[0] != '\0') {
+        if (home[0] != '\\0') {
           dir = std::string(home) + "/tmp";
         }
       }

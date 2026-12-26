@@ -1,0 +1,67 @@
+diff --git a/src/base/host_alloc.cpp b/src/base/host_alloc.cpp
+index 91bf470..dcb10e6 100644
+--- a/src/base/host_alloc.cpp
++++ b/src/base/host_alloc.cpp
+@@ -26,6 +26,10 @@
+ #if REX_PLATFORM_WIN32
+ #include <malloc.h>
+ #endif
++#if defined(__APPLE__)
++#include <TargetConditionals.h>
++#include <malloc/malloc.h>
++#endif
+ 
+ namespace rex::memory {
+ 
+@@ -264,6 +268,24 @@ void* AllocBlock(size_t size, size_t align, detail::AllocType type) noexcept {
+   if (align != 0 && !std::has_single_bit(align)) {
+     return nullptr;
+   }
++#if defined(TARGET_OS_IOS) && TARGET_OS_IOS
++  // On iOS (especially inside LiveContainer where the host process allocates C++ objects
++  // before dlopen() loads librexbase.dylib), bypass the 16-byte header prefix so pointers
++  // from both ReXGlue and the iOS/LiveContainer runtime share the native system allocator.
++  if (true) {
++    (void)type;
++    const size_t alloc_size = size == 0 ? 1 : size;
++    if (align > 1) {
++      void* block = nullptr;
++      const size_t effective_align = align < sizeof(void*) ? sizeof(void*) : align;
++      if (posix_memalign(&block, effective_align, alloc_size) != 0) {
++        return nullptr;
++      }
++      return block;
++    }
++    return std::malloc(alloc_size);
++  }
++#endif
+   const size_t effective = align > kHeaderSize ? align : kHeaderSize;
+   if (size > kSizeMask || size > SIZE_MAX - effective - kHeaderSize) {
+     return nullptr;
+@@ -303,6 +325,11 @@ void HostFree(void* ptr, size_t size, size_t align) noexcept {
+ }
+ 
+ size_t HostSize(const void* ptr) noexcept {
++#if defined(TARGET_OS_IOS) && TARGET_OS_IOS
++  if (true) {
++    return ptr ? malloc_size(ptr) : 0;
++  }
++#endif
+   const Header* header = reinterpret_cast<const Header*>(static_cast<const u8*>(ptr) - kHeaderSize);
+   return static_cast<size_t>(header->packed & kSizeMask);
+ }
+@@ -408,6 +435,14 @@ void DeleteBlock(void* ptr, size_t size, AllocType type) noexcept {
+   if (!ptr) {
+     return;
+   }
++#if defined(TARGET_OS_IOS) && TARGET_OS_IOS
++  if (true) {
++    (void)size;
++    (void)type;
++    std::free(ptr);
++    return;
++  }
++#endif
+   Header* header = HeaderOf(ptr);
+   if (reinterpret_cast<uintptr_t>(ptr) % kHeaderSize != 0 || header->magic != kLiveMagic) {
+     ReportError(BlockError::kForeignPointer, ptr);
