@@ -1,0 +1,21 @@
+﻿template_dir = "templates"
+
+[project]
+name = "driversf"
+sdk_version = "0.13.1"
+game_root = "input"
+
+[entrypoint]
+file_path = "input/default.xex"
+out_directory_path = "generated/default"
+
+# Keep guest registers in C++ locals where the compiler can hold them in host registers.
+skip_msr = true
+ctr_as_local = true
+xer_as_local = true
+reserved_as_local = true
+cr_as_local = true
+non_argument_as_local = true
+
+# Driver SF has no verified function-table exceptions yet. If codegen reports a
+# thunk/table split like GTA IV's 0x82177910, add an explicit [functions] entry here.
